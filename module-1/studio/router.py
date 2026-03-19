@@ -1,11 +1,14 @@
-from langchain_openai import ChatOpenAI
-from langgraph.graph import MessagesState
 from langgraph.graph import StateGraph, START, END
-from langgraph.prebuilt import ToolNode, tools_condition
+from langgraph.graph import MessagesState
+from langgraph.prebuilt import ToolNode
+from langgraph.prebuilt import tools_condition
+from langchain_groq import ChatGroq
+from dotenv import load_dotenv
 
-# Tool
+load_dotenv()
+
 def multiply(a: int, b: int) -> int:
-    """Multiplies a and b.
+    """Multiply a and b.
 
     Args:
         a: first int
@@ -13,8 +16,7 @@ def multiply(a: int, b: int) -> int:
     """
     return a * b
 
-# LLM with bound tool
-llm = ChatOpenAI(model="gpt-4o")
+llm = ChatGroq(model="llama-3.3-70b-versatile")
 llm_with_tools = llm.bind_tools([multiply])
 
 # Node
@@ -33,6 +35,4 @@ builder.add_conditional_edges(
     tools_condition,
 )
 builder.add_edge("tools", END)
-
-# Compile graph
 graph = builder.compile()
